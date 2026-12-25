@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="utf-8">
+<title>ALL-IN</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: full-screen app. Desktop = step rail on the left + wide content; mobile = progress on top. Sticky action bar at the bottom. Deliberately dark-only. */
+:root{
+  --bg:#070d12; --panel:#0d171e; --panel-2:#13212a; --line:#20323d; --ink:#eef4f5; --muted:#8ba1ab;
+  --sun:#ffb547; --sun-ink:#1d1300; --sea:#3cc4d8; --sea-soft:rgba(60,196,216,.14);
+  --ok:#5fd49a; --ok-soft:rgba(95,212,154,.14); --warn:#ff8a65; --warn-soft:rgba(255,138,101,.14);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,sans-serif;
+  --r:18px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:clamp(38px,7vw,78px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,4.2vw,46px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.row{display:flex;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.spacer{flex:1}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.02em}
+.brand b{color:var(--sun)}
+.btn{border:0;border-radius:999px;padding:14px 24px;font-weight:600;cursor:pointer;background:var(--sun);color:var(--sun-ink);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.quiet{background:transparent;color:var(--muted);padding-inline:12px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.icon-btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;height:38px;padding:0 14px;cursor:pointer;font-size:13px;font-weight:600}
+.link{background:none;border:0;color:var(--sea);font-weight:600;font-size:13px;cursor:pointer;padding:2px 0}
+
+/* ---------- landing ---------- */
+.landing{min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#141a3d 0%,#3d2f6b 30%,#b4527a 52%,#ff8a5b 64%,#ffc977 70%)}
+/* photo background: crossfading slides (Ken Burns), sunset tint, cursor light. Parallax uses the `translate` property (composes with animated transforms), driven by --mx/--my in [-1,1] set from JS. */
+.landing{--mx:0;--my:0;--px:50%;--py:40%}
+.landing .bg{position:absolute;inset:-4%;translate:calc(var(--mx)*-26px) calc(var(--my)*-18px)}
+.landing .slide{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;animation:slide 24s linear infinite}
+.landing .slide:first-child{opacity:1}
+.landing .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,26,61,.62) 0%,rgba(61,47,107,.28) 30%,rgba(180,82,122,.12) 55%,rgba(7,13,18,.2) 80%,rgba(7,13,18,.5) 100%),radial-gradient(120% 90% at 50% 45%,transparent 45%,rgba(7,13,18,.55) 100%)}
+.landing .spot{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(42vmax 42vmax at var(--px) var(--py),rgba(255,214,150,.75),transparent 60%)}
+.landing .stars{translate:calc(var(--mx)*-10px) calc(var(--my)*-8px)}
+.landing .plane{translate:calc(var(--mx)*14px) calc(var(--my)*10px)}
+.landing .sea{translate:calc(var(--mx)*18px) 0}
+.landing .boat{translate:calc(var(--mx)*34px) calc(var(--my)*6px)}
+.landing .center{translate:calc(var(--mx)*10px) calc(var(--my)*8px);transform:perspective(1000px) rotateY(calc(var(--mx)*5deg)) rotateX(calc(var(--my)*-4deg))}
+@keyframes slide{0%{opacity:0;transform:scale(1.04)}6%{opacity:1}33%{opacity:1}40%{opacity:0;transform:scale(1.16) translate(1.5%,-1%)}100%{opacity:0}}
+.landing .stars{position:absolute;inset:0 0 50% 0;background-image:radial-gradient(1.5px 1.5px at 12% 14%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 28% 8%,#fff9 50%,transparent 51%),radial-gradient(1.5px 1.5px at 47% 18%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 66% 6%,#fffa 50%,transparent 51%),radial-gradient(1.5px 1.5px at 83% 16%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 92% 4%,#fff9 50%,transparent 51%);animation:twinkle 4s ease-in-out infinite alternate}
+.landing .sea{position:absolute;left:-40px;right:-40px;bottom:0;height:12%;background:var(--bg)}
+.landing .wave{position:absolute;left:0;width:200%;height:70px;animation:swell linear infinite}
+.landing .wave.w1{top:-46px;animation-duration:22s;opacity:.55}
+.landing .wave.w2{top:-30px;animation-duration:15s;animation-direction:reverse;opacity:.75}
+.landing .wave.w3{top:-14px;animation-duration:10s}
+.landing .boat{position:absolute;left:14%;bottom:calc(12% + 4px);width:clamp(54px,7vw,90px);color:#070d12;animation:bob 3.6s ease-in-out infinite;transform-origin:50% 100%}
+.landing .plane{position:absolute;top:16%;left:0;width:clamp(26px,3vw,40px);color:#fff;animation:fly 16s linear infinite}
+.landing .plane::after{content:"";position:absolute;right:100%;top:55%;width:160px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55))}
+.landing .in{position:relative;z-index:2;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vh,26px);
+  padding-block:20px 10vh;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));text-align:center}
+.landing .topr{align-self:stretch;display:flex;justify-content:flex-end}
+.landing .topr .icon-btn{background:rgba(7,13,18,.35);border-color:rgba(255,255,255,.25);color:#fff;backdrop-filter:blur(6px)}
+.landing .center{margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(16px,3vh,30px)}
+.mark{font-family:var(--display);font-weight:800;font-size:clamp(84px,21vw,300px);line-height:.85;letter-spacing:-.04em;color:#fff;margin:0;display:flex;
+  text-shadow:0 10px 50px rgba(40,10,60,.45)}
+.mark span{display:inline-block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.mark span.dash{color:var(--sun);animation-name:rise,pulseDash;animation-duration:.9s,2.6s;animation-delay:.3s,1.4s;animation-iteration-count:1,infinite;animation-direction:normal,alternate}
+.slot{font-size:clamp(18px,2.4vw,26px);color:#fff;display:flex;gap:.35em;align-items:baseline;flex-wrap:wrap;justify-content:center;text-shadow:0 2px 16px rgba(0,0,0,.35)}
+.slot .win{display:inline-block;height:1.3em;overflow:hidden;vertical-align:bottom;font-family:var(--display);font-weight:800;color:var(--sun);text-align:left}
+.slot .reel{display:flex;flex-direction:column;animation:reel 10s cubic-bezier(.7,0,.3,1) infinite}
+.slot .reel b{height:1.3em;line-height:1.3em;font-weight:800}
+.go{border:0;border-radius:999px;background:var(--sun);color:var(--sun-ink);font:800 clamp(24px,3.2vw,34px) var(--display);letter-spacing:.01em;
+  padding:clamp(20px,2.6vw,28px) clamp(60px,8vw,104px);cursor:pointer;box-shadow:0 0 0 0 rgba(255,181,71,.6),0 18px 40px rgba(60,20,0,.35);animation:ping 2.2s ease-out infinite;transition:transform .2s}
+.go:hover{transform:scale(1.05)}
+.go:active{transform:scale(.97)}
+@keyframes rise{from{transform:translateY(.32em) rotate(4deg)}to{transform:none}}
+@keyframes pulseDash{to{transform:translateY(-.04em);color:#ffd99a}}
+@keyframes sunrise{to{transform:translate(-50%,34%);box-shadow:0 0 160px 60px rgba(255,160,80,.55)}}
+@keyframes swell{to{transform:translateX(-50%)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+@keyframes fly{from{transform:translateX(-12vw)}to{transform:translateX(112vw)}}
+@keyframes shimmer{to{opacity:.55;transform:translateX(-50%) scaleX(1.15)}}
+@keyframes twinkle{to{opacity:.4}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,181,71,.55),0 18px 40px rgba(60,20,0,.35)}100%{box-shadow:0 0 0 26px rgba(255,181,71,0),0 18px 40px rgba(60,20,0,.35)}}
+@keyframes reel{0%,15%{transform:translateY(0)}20%,35%{transform:translateY(-1.3em)}40%,55%{transform:translateY(-2.6em)}60%,75%{transform:translateY(-3.9em)}80%,95%{transform:translateY(-5.2em)}100%{transform:translateY(-6.5em)}}
+@media (prefers-reduced-motion:reduce){.landing *,.landing *::after{animation:none!important}.landing .plane,.landing .spot{display:none}}
+
+/* ---------- shell ---------- */
+.shell{min-height:100%;display:grid;grid-template-columns:1fr}
+.rail{display:none}
+@media (min-width:980px){
+  .shell{grid-template-columns:300px 1fr}
+  .rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;
+    background:var(--panel);border-right:1px solid var(--line);padding:24px 18px 20px max(22px,env(safe-area-inset-left,0px))}
+  .mtop{display:none!important}
+}
+.phase{display:flex;flex-direction:column;gap:2px}
+.phase .eyebrow{margin-bottom:6px}
+.rstep{display:flex;align-items:center;gap:12px;background:none;border:0;text-align:left;padding:8px 10px;border-radius:12px;cursor:pointer;color:var(--muted)}
+.rstep:hover{background:var(--panel-2)}
+.rstep.cur{background:var(--panel-2);color:var(--ink)}
+.rstep .dot{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;flex:0 0 auto}
+.rstep.done .dot{background:var(--ok);border-color:var(--ok);color:#06210f}
+.rstep.skip .dot{border-style:dashed}
+.rstep.cur .dot{border-color:var(--sun);color:var(--sun)}
+.rstep .lbl{flex:1;min-width:0;font-weight:500}
+.rstep .val{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.railcart{margin-top:auto;background:var(--panel-2);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.railcart .big{font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+
+.main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;min-width:0}
+.mtop{display:flex;flex-direction:column;gap:12px;padding-block:16px 0;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.prog{display:flex;gap:3px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.prog i.done{background:var(--ok)}
+.prog i.cur{background:var(--sun)}
+.cartpill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.content{flex:1;width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:26px;
+  padding-block:30px 30px;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+@media (min-width:980px){.content{padding-left:44px;padding-right:44px;padding-block:44px 30px}}
+.head{display:flex;flex-direction:column;gap:10px;max-width:760px}
+.head p{font-size:16px}
+.bar{position:sticky;bottom:0;z-index:5;background:linear-gradient(to top,var(--bg) 62%,transparent);
+  padding-block:18px calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.bar .in{max-width:1180px;margin:0 auto;display:flex;gap:10px;align-items:center}
+@media (min-width:980px){.bar{padding-left:44px;padding-right:44px}}
+.bar .hint{font-size:13px;color:var(--muted);min-width:0}
+
+/* ---------- visual cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.grid.big{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:0;overflow:hidden;cursor:pointer;text-align:left;display:flex;flex-direction:column;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-2px);border-color:#35505e}
+.card.sel{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.card.dim{opacity:.55}
+.vis{position:relative;height:150px;flex:0 0 auto}
+.grid.big .vis{height:clamp(200px,32vh,340px)}
+.vis .ico{position:absolute;left:14px;bottom:14px;width:44px;height:44px;border-radius:14px;background:rgba(7,13,18,.55);backdrop-filter:blur(6px);display:grid;place-items:center;color:#fff}
+.vis .ico svg{width:24px;height:24px}
+.vis .badge{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap}
+.vis .check{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--sun);color:var(--sun-ink);display:grid;place-items:center;font-weight:800}
+.vis .title-on{position:absolute;left:18px;right:18px;bottom:16px;color:#fff;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.vis .title-on h2{font-size:clamp(30px,3.4vw,42px)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body .t{font-weight:600;font-size:16px}
+.body .s{font-size:13px;color:var(--muted)}
+.body .foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:6px}
+.price{font-family:var(--display);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1}
+.price small{display:block;font-family:var(--body);font-weight:400;font-size:12px;color:var(--muted);margin-top:4px}
+.pick{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.card.sel .pick{background:var(--sun);border-color:var(--sun);color:var(--sun-ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
+.chip svg{width:12px;height:12px}
+.chip.sun{background:var(--sun);color:var(--sun-ink)}
+.chip.warn{background:rgba(30,12,6,.75);color:var(--warn)}
+.chip.glass{background:rgba(7,13,18,.6);color:#fff;backdrop-filter:blur(6px)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.fpill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.fpill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- profile inputs ---------- */
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:760px}
+.counter{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.counter .n{font-family:var(--display);font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+.counter button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);font-size:22px;cursor:pointer}
+.dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:760px}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.field label{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.field input{background:transparent;border:0;color:var(--ink);font:700 22px var(--display);padding:0;width:100%}
+.nights{font-family:var(--display);font-size:22px}
+.nights b{color:var(--sun)}
+.budget{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:16px;max-width:760px}
+.budget .v{font-family:var(--display);font-size:clamp(48px,8vw,84px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+input[type=range]{width:100%;accent-color:var(--sun);height:28px}
+
+/* ---------- range calendar ---------- */
+.datesum{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:stretch;max-width:900px}
+.dbox{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 18px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.dbox.act{border-color:var(--sun);box-shadow:0 0 0 1px var(--sun)}
+.dbox .v{font-family:var(--display);font-size:clamp(18px,2.4vw,26px);font-weight:700}
+.dbox .v::first-letter{text-transform:uppercase}
+.dbox .v.empty{color:var(--muted);font-weight:500}
+.mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px}
+.mid b{font-family:var(--display);font-size:clamp(30px,4vw,44px);color:var(--sun);line-height:1;font-variant-numeric:tabular-nums}
+.mid span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.cal{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;max-width:900px}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calnav button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-size:18px}
+.calnav button:disabled{opacity:.3;cursor:default}
+.months{display:grid;grid-template-columns:1fr;gap:32px}
+.months .m2{display:none}
+@media (min-width:720px){.months{grid-template-columns:1fr 1fr}.months .m2{display:block}}
+.mname{font-family:var(--display);font-weight:700;font-size:19px;text-align:center;margin-bottom:10px}
+.mname::first-letter{text-transform:uppercase}
+.wk,.dgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.wk span{text-align:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding-bottom:6px}
+.dc{position:relative;aspect-ratio:1;border:0;background:none;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums;cursor:pointer;display:grid;place-items:center;padding:0;min-width:0}
+.dc span{width:min(44px,88%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;position:relative;z-index:1;transition:background .12s}
+.dc:not(:disabled):hover span{background:var(--panel-2);box-shadow:inset 0 0 0 1.5px var(--sun)}
+.dc.in,.dc.hov{background:rgba(255,181,71,.15)}
+.dc.start.rs{background:linear-gradient(90deg,transparent 50%,rgba(255,181,71,.15) 50%)}
+.dc.end{background:linear-gradient(90deg,rgba(255,181,71,.15) 50%,transparent 50%)}
+.dc.start span,.dc.end span{background:var(--sun);color:var(--sun-ink);font-weight:800}
+.dc:disabled{color:#3b4d57;cursor:default}
+.dc i{position:absolute;bottom:9%;left:50%;width:5px;height:5px;border-radius:50%;transform:translateX(-50%);z-index:2}
+.dc i.low{background:var(--ok)}
+.dc i.high{background:var(--warn)}
+.dc.start i,.dc.end i{display:none}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+@media (max-width:520px){.datesum{grid-template-columns:1fr 1fr}.datesum .mid{grid-column:1 / 3;grid-row:2;flex-direction:row;gap:8px}.cal{padding:14px}}
+
+/* ---------- recap ---------- */
+.recap{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+@media (min-width:1100px){.recap{grid-template-columns:1fr 360px}}
+.line{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center}
+.line .thumb{width:64px;height:64px;border-radius:12px;position:relative;overflow:hidden}
+.line .thumb .ico{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.line .thumb svg{width:24px;height:24px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.line .t{font-weight:600;min-width:0}
+.line .s{font-size:12.5px;color:var(--muted)}
+.line .r{text-align:right;display:flex;flex-direction:column;gap:2px;align-items:flex-end;font-variant-numeric:tabular-nums;font-weight:600}
+.line.missing{border-style:dashed;background:transparent}
+.catlbl{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}
+.sum{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;font-variant-numeric:tabular-nums;position:sticky;top:20px}
+.sum .l{display:flex;justify-content:space-between;gap:10px}
+.sum .big{font-family:var(--display);font-size:34px;font-weight:800}
+.sum .fee{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:11.5px;font-weight:700;color:var(--ink)}
+.meter{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter.over i{background:var(--warn)}
+.tabs{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;align-self:flex-start}
+.tabs button{border:0;background:none;padding:9px 18px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.day{display:grid;grid-template-columns:62px 1fr;gap:14px}
+.day .d{font-family:var(--display);text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 0;height:max-content}
+.day .d b{display:block;font-size:24px}
+.day .d span{font-size:11px;color:var(--muted);text-transform:uppercase}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .h{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:var(--sea)}
+.ev .free{color:var(--muted);font-style:italic}
+
+/* ---------- trip ---------- */
+.triphero{position:relative;border-radius:24px;overflow:hidden;min-height:260px;display:flex}
+.triphero .in{position:relative;margin-top:auto;padding:26px;display:flex;flex-direction:column;gap:8px;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.4)}
+.count{display:flex;align-items:baseline;gap:12px}
+.count b{font-family:var(--display);font-size:clamp(56px,9vw,96px);line-height:.9}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center}
+.notice .ib{width:42px;height:42px;border-radius:12px;background:var(--sea-soft);color:var(--sea);display:grid;place-items:center}
+.notice .ib svg{width:22px;height:22px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .in{background:var(--panel);border:1px solid var(--line);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px}
+.msg.them{background:var(--panel-2);align-self:flex-start}
+.msg.me{background:var(--sea);color:#04171d;align-self:flex-end}
+.shareov{position:fixed;inset:0;z-index:40;background:rgba(7,13,18,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.sharebox{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:12px}
+.sharebox textarea{width:100%;min-height:260px;resize:vertical;background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 var(--body)}
+.sharebox .acts{display:flex;gap:8px;flex-wrap:wrap}
+.sharebox .acts .btn{flex:1;padding:12px 16px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;font-weight:500;z-index:30;max-width:90%}
+.proto{font-size:12px;color:var(--muted)}
+/* ---------- projet de groupe ---------- */
+.gcta{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--sea-soft);border:1px solid var(--sea);border-radius:14px;padding:14px;cursor:pointer}
+.gcta b{font-size:16px;color:var(--sea)}
+.gwrap{max-width:820px}
+.gav{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:700;color:#0a141a;border:2px solid var(--bg);flex:none}
+.gav.xs{width:24px;height:24px;font-size:11px}
+.gavs{display:flex}.gavs .gav+.gav{margin-left:-8px}
+.gsec h3{font-family:var(--display);font-size:22px;font-weight:800}
+.gtag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--panel-2);color:var(--muted)}
+.gtag.ok{background:var(--ok-soft);color:var(--ok)}
+.gcard{display:grid;grid-template-columns:92px 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;transition:opacity .2s}
+.gcard .gimg{border-radius:12px;min-height:92px}
+.gcard.win{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset}
+.gcard.lost{opacity:.4}
+.gmeta{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.gvote{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.gvote.on{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.gsm{padding:8px 14px;font-size:13px}
+.gadd{width:100%;border:1px dashed var(--line);background:none;border-radius:16px;padding:13px;color:var(--muted);font-weight:600;cursor:pointer}
+.gadd:hover{color:var(--ink);border-color:var(--muted)}
+.gpick{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:8px;cursor:pointer}
+.gpick .gimg{height:50px;border-radius:10px}
+.gpay{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.gpay:last-child{border:0}
+.gpay .st{margin-left:auto;font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+
+<div id="app"></div>
+
+<script>
+/* ---------- icons ---------- */
+const P='fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+const I={
+ vol:`<svg viewBox="0 0 24 24" ${P}><path d="M2 16l20-6-3-2-6 2-6-6H5l3 7-4 1-2-2H1l1 6z"/></svg>`,
+ train:`<svg viewBox="0 0 24 24" ${P}><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 21l-2-4M15 21l2-4"/></svg>`,
+ home:`<svg viewBox="0 0 24 24" ${P}><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>`,
+ voiture:`<svg viewBox="0 0 24 24" ${P}><path d="M3 15l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v3H3z"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>`,
+ scooter:`<svg viewBox="0 0 24 24" ${P}><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h6l3-9h3M11 11h5"/></svg>`,
+ velo:`<svg viewBox="0 0 24 24" ${P}><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16L9 8h6l3.5 8M9 8l3 8 3-8M8 6h3"/></svg>`,
+ bateau:`<svg viewBox="0 0 24 24" ${P}><path d="M3 15h18l-3 5H6zM12 3v12M12 4l7 9h-7"/></svg>`,
+ act:`<svg viewBox="0 0 24 24" ${P}><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>`,
+ users:`<svg viewBox="0 0 24 24" ${P}><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3 3 0 0 1 0 6M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>`,
+ cal:`<svg viewBox="0 0 24 24" ${P}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+ pin:`<svg viewBox="0 0 24 24" ${P}><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>`,
+ heart:`<svg viewBox="0 0 24 24" ${P}><path d="M12 20s-8-4.6-8-10.2A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></svg>`,
+ wallet:`<svg viewBox="0 0 24 24" ${P}><path d="M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-3v3M16 13h2"/></svg>`,
+ shield:`<svg viewBox="0 0 24 24" ${P}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>`,
+ bell:`<svg viewBox="0 0 24 24" ${P}><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>`,
+ doc:`<svg viewBox="0 0 24 24" ${P}><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>`,
+ cart:`<svg viewBox="0 0 24 24" ${P}><path d="M3 4h2l2.4 11h11L21 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>`
+};
+
+/* ---------- landscape art: layered CSS gradients (sky, sun, sea, coast) ---------- */
+const PAL={
+ sunset:["#ff8a5b","#ffc977","#1f6f8b","#0a2f40","#0c1e26"],
+ lagoon:["#64c6e0","#c9eef2","#18a0b5","#0b5466","#123a2e"],
+ dusk:["#6d56d8","#ff8fae","#2d4c9a","#111b44","#0d1230"],
+ golden:["#f6a54c","#f8d48a","#1d7a7f","#0c3d42","#1d2a1c"],
+ riviera:["#3d8fd6","#a8d8f0","#1b6fa8","#0a3557","#26331f"],
+ night:["#1b2a5a","#3a4f8c","#14365a","#071a2c","#050c16"]
+};
+function hsh(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function art(seed,pal){
+  const h=hsh(seed),keys=Object.keys(PAL),p=PAL[pal||keys[h%keys.length]];
+  const sx=15+h%70,sy=22+(h>>3)%18,hz=50+(h>>5)%10,hx=(h>>7)%100,hx2=(hx+45+(h>>9)%30)%100;
+  return `background:
+   radial-gradient(circle at ${sx}% ${sy}%, rgba(255,246,220,.97) 0 5%, rgba(255,220,150,.45) 6%, transparent 18%),
+   radial-gradient(60% 26% at ${hx}% ${hz+3}%, ${p[4]} 0 60%, transparent 61%),
+   radial-gradient(45% 20% at ${hx2}% ${hz+2}%, ${p[4]} 0 55%, transparent 56%),
+   linear-gradient(180deg, transparent ${hz+6}%, rgba(255,255,255,.08) ${hz+6.4}%, transparent ${hz+8}%),
+   linear-gradient(180deg, ${p[0]} 0%, ${p[1]} ${hz}%, ${p[2]} ${hz}%, ${p[3]} 100%)`;
+}
+
+/* ---------- generic photos (Unsplash license), published next to the page in photos/ ---------- */
+const PH={"t-vol":"tr-vol","t-train":"tr-train","v-voiture":"veh-voiture","v-van":"veh-van","v-scooter":"veh-scooter","v-velo":"veh-velo",
+ "o-sans":"boat-moteur","o-voilier":"boat-voilier","o-paddle":"boat-paddle",
+ a1:"act-snorkeling",a2:"env-culture",a3:"act-cuisine",a4:"act-sentier",a5:"act-plage-privee",a6:"act-marche",a7:"act-rooftop",
+ b1:"act-archipel",b2:"act-plage-sentier",b3:"act-site",b4:"act-vin",b5:"env-nature",b6:"act-plongee",b7:"act-soiree",
+ c1:"act-kayak",c2:"act-grottes",c3:"act-plage-sable",c4:"act-vieille-ville",c5:"act-tapas",c6:"act-velo",c7:"act-catamaran"};
+const LODGE_PH={azur:["villa-1","villa-2","appart-1","appart-2","hotel-1","hotel-2"],sardaigne:["villa-3","villa-1","appart-2","appart-1","hotel-2","hotel-3"],baleares:["villa-2","villa-3","appart-1","appart-2","hotel-3","hotel-1"]};
+const ph=f=>`background:linear-gradient(180deg,rgba(7,13,18,.05) 35%,rgba(7,13,18,.6)),url(photos/${f}.jpg) center/cover no-repeat,var(--panel-2)`;
+function vis(it){const f=it.cat==="logements"?LODGE_PH[S.dest][+it.id.slice(2)]:PH[it.id];return f?ph(f):art(it.id+S.dest)}
+
+/* ---------- mock data (fictitious suppliers) ---------- */
+const DEST={
+ azur:{name:"Côte d'Azur",sub:"Nice · Antibes · Èze",pal:"riviera",airport:"aéroport Nice Côte d'Azur",
+  transport:{vol:{label:"Vol Paris-Orly ⇄ Nice",pp:95,out:"08:10",arr:"09:35",back:"19:40",sup:"AirMed",dur:"1 h 25"},
+             train:{label:"TGV Paris ⇄ Nice",pp:85,out:"07:12",arr:"13:05",back:"15:10",sup:"Rail France",dur:"5 h 50"}},
+  lodgings:[
+   {type:"villa",name:"Villa Les Oliviers, Antibes",night:420,cap:8,rating:4.8,desc:"4 chambres · piscine · plage à 600 m"},
+   {type:"villa",name:"Mas de la Colle, Saint-Paul",night:310,cap:6,rating:4.6,desc:"3 chambres · jardin · vue collines"},
+   {type:"appart",name:"Appartement Vieux-Nice",night:160,cap:4,rating:4.7,desc:"2 chambres · terrasse · centre historique"},
+   {type:"appart",name:"Studio Port Lympia",night:95,cap:2,rating:4.5,desc:"1 chambre · vue sur le port"},
+   {type:"hotel",name:"Hôtel Belle Rive, Juan-les-Pins",night:240,cap:4,rating:4.6,desc:"Chambre famille · petit-déjeuner inclus"},
+   {type:"hotel",name:"Hôtel du Cours, Nice",night:130,cap:2,rating:4.3,desc:"Chambre double · centre-ville"}],
+  acts:[
+   {id:"a1",name:"Snorkeling au Cap d'Antibes",tags:["nautique","plage","enfants"],pp:45,h:"10:00"},
+   {id:"a2",name:"Village d'Èze et jardin exotique",tags:["culture","nature"],pp:12,h:"09:30"},
+   {id:"a3",name:"Cours de cuisine niçoise",tags:["gastro"],pp:75,h:"11:00"},
+   {id:"a4",name:"Sentier du littoral, Cap Ferrat",tags:["nature"],pp:0,h:"09:00"},
+   {id:"a5",name:"Plage privée Juan-les-Pins",tags:["plage","enfants"],pp:30,h:"10:30"},
+   {id:"a6",name:"Marché du cours Saleya et socca",tags:["gastro","culture"],pp:18,h:"09:00"},
+   {id:"a7",name:"Soirée rooftop à Monaco",tags:["fete"],pp:60,h:"21:00"}]},
+ sardaigne:{name:"Sardaigne",sub:"Olbia · Costa Smeralda · La Maddalena",pal:"lagoon",airport:"aéroport d'Olbia",
+  transport:{vol:{label:"Vol Paris-CDG ⇄ Olbia",pp:130,out:"07:50",arr:"09:45",back:"20:15",sup:"AirMed",dur:"1 h 55"},
+             train:{label:"Train + ferry via Marseille",pp:140,out:"06:30",arr:"08:00",back:"18:00",sup:"Rail France / Ferry Tirreno",dur:"1 nuit"}},
+  lodgings:[
+   {type:"villa",name:"Villa Stazzu, Porto Cervo",night:480,cap:8,rating:4.9,desc:"4 chambres · piscine à débordement"},
+   {type:"villa",name:"Villa Li Conchi, San Teodoro",night:290,cap:6,rating:4.6,desc:"3 chambres · jardin · plage à 1 km"},
+   {type:"appart",name:"Appartement Marina di Olbia",night:140,cap:4,rating:4.5,desc:"2 chambres · balcon"},
+   {type:"appart",name:"Appartement Cannigione",night:110,cap:2,rating:4.4,desc:"1 chambre · vue mer"},
+   {type:"hotel",name:"Hotel Cala Ginepro",night:210,cap:4,rating:4.6,desc:"Chambre famille · demi-pension"},
+   {type:"hotel",name:"Hotel Centrale, Olbia",night:120,cap:2,rating:4.2,desc:"Chambre double · centre"}],
+  acts:[
+   {id:"b1",name:"Bateau dans l'archipel de La Maddalena",tags:["nautique","plage"],pp:85,h:"09:30"},
+   {id:"b2",name:"Cala Brandinchi, parasol réservé",tags:["plage","enfants"],pp:15,h:"10:00"},
+   {id:"b3",name:"Site nuragique de Su Nuraxi",tags:["culture"],pp:15,h:"10:00"},
+   {id:"b4",name:"Dégustation de Vermentino",tags:["gastro"],pp:40,h:"17:00"},
+   {id:"b5",name:"Randonnée dans les gorges de Gorropu",tags:["nature"],pp:30,h:"08:30"},
+   {id:"b6",name:"Baptême de plongée",tags:["nautique"],pp:70,h:"09:00"},
+   {id:"b7",name:"Soirée à Porto Cervo",tags:["fete"],pp:50,h:"21:30"}]},
+ baleares:{name:"Baléares",sub:"Majorque · Palma · Tramuntana",pal:"golden",airport:"aéroport de Palma",
+  transport:{vol:{label:"Vol Paris-Orly ⇄ Palma",pp:110,out:"09:05",arr:"10:55",back:"21:00",sup:"AirMed",dur:"1 h 50"},
+             train:{label:"Train + ferry via Barcelone",pp:150,out:"07:00",arr:"21:30",back:"08:00",sup:"Rail France / Ferry Balear",dur:"14 h"}},
+  lodgings:[
+   {type:"villa",name:"Finca Son Vida, Majorque",night:390,cap:8,rating:4.8,desc:"4 chambres · piscine · oliveraie"},
+   {type:"villa",name:"Villa Cala d'Or",night:280,cap:6,rating:4.5,desc:"3 chambres · plage à 400 m"},
+   {type:"appart",name:"Appartement Santa Catalina, Palma",night:150,cap:4,rating:4.6,desc:"2 chambres · quartier animé"},
+   {type:"appart",name:"Appartement Port de Sóller",night:115,cap:2,rating:4.5,desc:"1 chambre · vue sur la baie"},
+   {type:"hotel",name:"Hotel Es Port, Sóller",night:200,cap:4,rating:4.5,desc:"Chambre famille · piscine"},
+   {type:"hotel",name:"Hostal Palma Centro",night:105,cap:2,rating:4.2,desc:"Chambre double · centre"}],
+  acts:[
+   {id:"c1",name:"Kayak dans les grottes de Cala Varques",tags:["nautique","nature"],pp:55,h:"09:30"},
+   {id:"c2",name:"Grottes du Drach, billets coupe-file",tags:["culture","enfants"],pp:30,h:"11:00"},
+   {id:"c3",name:"Plage d'Es Trenc",tags:["plage","enfants"],pp:12,h:"10:00"},
+   {id:"c4",name:"Palma : cathédrale et vieille ville",tags:["culture"],pp:20,h:"10:00"},
+   {id:"c5",name:"Tapas tour dans Palma",tags:["gastro"],pp:55,h:"19:30"},
+   {id:"c6",name:"Serra de Tramuntana à vélo électrique",tags:["nature"],pp:45,h:"08:30"},
+   {id:"c7",name:"Catamaran au coucher du soleil",tags:["nautique","fete"],pp:79,h:"18:00"}]}
+};
+const VEH=[
+ {id:"v-voiture",icon:"voiture",label:"Voiture",name:"Citadine 5 places ou similaire",day:48,sup:"MediRent"},
+ {id:"v-van",icon:"voiture",label:"Monospace",name:"7 places, sièges enfants inclus",day:79,sup:"MediRent"},
+ {id:"v-scooter",icon:"scooter",label:"Scooter",name:"125 cm³ + 2 casques",day:32,sup:"MotoSud"},
+ {id:"v-velo",icon:"velo",label:"Vélos électriques",name:"Un vélo par personne, antivol inclus",day:20,perPerson:true,sup:"BiciCoast"}
+];
+const BOATS=[
+ {id:"o-sans",label:"Bateau sans permis",name:"6 places, une journée, carburant inclus",fixed:290,sup:"Blue Charter",cap:6},
+ {id:"o-voilier",label:"Voilier avec skipper",name:"10 places, journée avec déjeuner à bord",fixed:690,sup:"Vela Med",cap:10},
+ {id:"o-paddle",label:"Paddles",name:"Demi-journée, un par personne",pp:18,sup:"Blue Charter",cap:20}
+];
+const ENVIES=[["plage","Plage","sunset"],["nautique","Nautique","lagoon"],["culture","Culture","golden"],["gastro","Gastronomie","sunset"],["nature","Nature & rando","riviera"],["fete","Sorties","night"]];
+const ENV_L=Object.fromEntries(ENVIES.map(e=>[e[0],e[1]]));
+const CAT_PAL={trajets:"riviera",logements:null,vehicules:"golden",bateaux:"lagoon",activites:null};
+
+/* ---------- steps ---------- */
+const STEPS=[
+ {id:"dest",phase:"Ton profil",label:"Destination",icon:"pin"},
+ {id:"who",phase:"Ton profil",label:"Voyageurs",icon:"users"},
+ {id:"dates",phase:"Ton profil",label:"Dates",icon:"cal"},
+ {id:"envies",phase:"Ton profil",label:"Envies",icon:"heart"},
+ {id:"budget",phase:"Ton profil",label:"Budget",icon:"wallet"},
+ {id:"trajets",phase:"Tes réservations",label:"Trajet",icon:"vol",cat:true,single:true},
+ {id:"logements",phase:"Tes réservations",label:"Logement",icon:"home",cat:true,single:true},
+ {id:"vehicules",phase:"Tes réservations",label:"Sur place",icon:"voiture",cat:true},
+ {id:"bateaux",phase:"Tes réservations",label:"Bateau",icon:"bateau",cat:true},
+ {id:"activites",phase:"Tes réservations",label:"Activités",icon:"act",cat:true},
+ {id:"recap",phase:"Paiement",label:"Récap et paiement",icon:"cart"}
+];
+const HEAD={
+ dest:["Où pars-tu ?","On lance ALL-IN sur trois destinations méditerranéennes."],
+ who:["Qui part avec toi ?","Pour te recommander des logements, véhicules et bateaux à la bonne taille."],
+ dates:["Quand pars-tu ?","Les disponibilités et les prix dépendent des dates."],
+ envies:["Qu'est-ce qui te fait envie ?","Choisis-en autant que tu veux. On mettra ces activités en avant, sans cacher le reste."],
+ budget:["Quel budget, à peu près ?","Pour tout le voyage et tout le groupe. On te signale ce qui le dépasse, rien n'est masqué."],
+ trajets:["Comment y aller ?","Un trajet aller-retour pour tout le groupe. Tu viens par tes propres moyens ? Passe cette étape."],
+ logements:["Où dormir ?","Uniquement des hôtes vérifiés, prix total affiché, sans frais cachés."],
+ vehicules:["Comment te déplacer sur place ?","Tout est retiré au même endroit, à ton arrivée. Plusieurs choix possibles."],
+ bateaux:["Une journée en mer ?","Avec ou sans permis, avec ou sans skipper. Assurance incluse."],
+ activites:["Que veux-tu faire là-bas ?","Ajoute ce qui te plaît. L'itinéraire se construit tout seul."],
+ recap:["Ton voyage, en un seul panier","Vérifie, ajuste, puis paie tout en une fois."]
+};
+
+/* ---------- state ---------- */
+const S={screen:"landing",i:0,dest:"azur",adults:2,kids:2,start:"2027-07-10",end:"2027-07-17",
+  envies:["plage","nautique","gastro"],budget:5000,ltype:"all",cal:"2027-07",pickEnd:false,cart:[],done:{},skipped:{},tab:"panier",ref:null,sheet:null};
+
+const eur=n=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
+const D=s=>new Date(s+"T12:00:00");
+const addDays=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return d};
+const fmtDay=d=>d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+const nightsOf=()=>Math.max(1,Math.min(21,Math.round((D(S.end)-D(S.start))/864e5)||1));
+const people=()=>S.adults+S.kids;
+
+/* ---------- catalog + recommendations ---------- */
+function catalog(){
+  const d=DEST[S.dest],n=nightsOf(),p=people(),out=[];
+  Object.entries(d.transport).forEach(([k,t])=>out.push({id:"t-"+k,cat:"trajets",icon:k,title:t.label,
+    sub:`${t.dur} · aller ${t.out} · retour ${t.back}`,sup:t.sup,price:t.pp*p*2,unit:`${eur(t.pp)} / pers. / trajet`,raw:t,mode:k}));
+  d.lodgings.forEach((l,i)=>out.push({id:"l-"+i,cat:"logements",icon:"home",title:l.name,ltype:l.type,
+    sub:`${l.desc} · jusqu'à ${l.cap} pers.`,rating:l.rating,sup:"Hôte vérifié",price:l.night*n,unit:`${eur(l.night)} / nuit · ${n} nuits`,raw:l}));
+  VEH.forEach(v=>out.push({id:v.id,cat:"vehicules",icon:v.icon,title:v.label,sub:`${v.name} · retrait à l'arrivée`,sup:v.sup,
+    price:v.day*n*(v.perPerson?p:1),unit:`${eur(v.day)} / jour${v.perPerson?" / vélo":""} · ${n} jours`,raw:v}));
+  BOATS.forEach(b=>out.push({id:b.id,cat:"bateaux",icon:"bateau",title:b.label,sub:b.name,sup:b.sup,
+    price:b.fixed||b.pp*p,unit:b.fixed?"la journée":`${eur(b.pp)} / pers.`,raw:b}));
+  d.acts.forEach(a=>out.push({id:a.id,cat:"activites",icon:"act",title:a.name,sub:a.tags.map(t=>ENV_L[t]||"Enfants").join(" · "),
+    sup:"Prestataire vérifié",price:a.pp*p,unit:a.pp?`${eur(a.pp)} / pers.`:"gratuit",raw:a}));
+  out.forEach(it=>Object.assign(it,recommend(it)));
+  return out;
+}
+function recommend(it){
+  const p=people(),why=[];let s=0,warn=null;const has=t=>S.envies.includes(t);
+  if(it.cat==="trajets"){if(it.mode==="vol"){s=2;why.push("Le plus rapide")}else{s=1;why.push("Bas carbone")}}
+  if(it.cat==="logements"){const l=it.raw;
+    if(l.cap<p){s=-5;warn=`Trop petit pour ${p}`}
+    else{s+=1;why.push(`Pour ${p} pers.`);if(l.cap-p<=2)s+=.5;
+      if(it.price<=S.budget*.45){s+=1;why.push("Dans ton budget")}else warn="Au-dessus du budget";
+      if(l.rating>=4.7){s+=.5;why.push("Très bien noté")}}}
+  if(it.cat==="vehicules"){const id=it.id;
+    if(id==="v-voiture"){if(p<=5){s=2;why.push(S.kids?"Pratique en famille":"Liberté totale")}else warn="Trop petit pour ton groupe"}
+    if(id==="v-van"){if(p>5){s=3;why.push(`Le seul pour ${p}`)}else if(S.kids){s=1;why.push("Sièges enfants inclus")}}
+    if(id==="v-scooter"){if(p<=2&&!S.kids){s=2;why.push("Parfait à deux")}else warn="2 places seulement"}
+    if(id==="v-velo"&&has("nature")){s=2;why.push("Pour tes envies nature")}}
+  if(it.cat==="bateaux"){const b=it.raw;
+    if(b.cap<p){s=-5;warn=`Max ${b.cap} personnes`}
+    else if(has("nautique")){s=2;why.push("Tu aimes le nautique")}
+    if(it.id==="o-voilier"&&p>=5&&b.cap>=p){s+=1;why.push("Idéal en groupe")}
+    if(it.id==="o-paddle"&&S.kids&&!warn){s+=.5;why.push("Accessible aux enfants")}}
+  if(it.cat==="activites"){const m=it.raw.tags.filter(has);
+    if(m.length){s=1+m.length;why.push(m.map(t=>ENV_L[t]).join(" + "))}
+    if(S.kids&&it.raw.tags.includes("enfants")){s+=1;why.push("Idéal avec des enfants")}}
+  return {score:s,why,warn,reco:s>=2&&!warn};
+}
+const inCart=id=>S.cart.includes(id);
+function cartItems(){const c=catalog();return S.cart.map(id=>c.find(x=>x.id===id)).filter(Boolean)}
+const FEE_RATE=.05;
+function totals(){const it=cartItems(),sub=it.reduce((s,i)=>s+i.price,0),ins=Math.round(sub*.04),fee=Math.round(sub*FEE_RATE);return {it,sub,ins,fee,total:sub+ins+fee}}
+
+/* ---------- actions ---------- */
+let toastT;
+function toast(m){document.querySelector(".toast")?.remove();const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.append(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),2000)}
+function toggle(id){
+  const it=catalog().find(x=>x.id===id),st=STEPS.find(s=>s.id===it.cat);
+  if(inCart(id)){S.cart=S.cart.filter(x=>x!==id);render();return}
+  if(st.single)S.cart=S.cart.filter(x=>catalog().find(c=>c.id===x).cat!==it.cat);
+  S.cart.push(id);delete S.skipped[it.cat];render();
+}
+function swapAct(id){const c=catalog().filter(x=>x.cat==="activites"&&!inCart(x.id)).sort((a,b)=>b.score-a.score);
+  if(!c.length)return toast("Plus d'autre activité disponible");S.cart=S.cart.map(x=>x===id?c[0].id:x);render();toast(`Remplacé par : ${c[0].title}`)}
+function setDest(k){if(k!==S.dest)S.cart=S.cart.filter(id=>!/^(l-|t-|[abc]\d)/.test(id));S.dest=k;render()}
+function goStep(i){S.i=i;S.screen="flow";render();window.scrollTo(0,0)}
+function next(){S.done[STEPS[S.i].id]=true;delete S.skipped[STEPS[S.i].id];goStep(Math.min(S.i+1,STEPS.length-1))}
+function skip(){const id=STEPS[S.i].id;S.skipped[id]=true;if(STEPS[S.i].cat)S.cart=S.cart.filter(x=>catalog().find(c=>c.id===x)?.cat!==id);goStep(S.i+1)}
+function back(){S.i?goStep(S.i-1):(S.screen="landing",render())}
+function fullscreen(){const el=document.documentElement;
+  if(document.fullscreenElement)document.exitFullscreen?.();else el.requestFullscreen?.().catch(()=>toast("Plein écran indisponible ici"))}
+function tog(f,k){S[f]=S[f].includes(k)?S[f].filter(x=>x!==k):[...S[f],k];render()}
+
+/* ---------- step bodies ---------- */
+function stepValue(st){
+  const t=cartItems();
+  switch(st.id){
+    case"dest":return DEST[S.dest].name;
+    case"who":return `${people()} pers.`;
+    case"dates":return `${nightsOf()} nuits`;
+    case"envies":return S.envies.length?`${S.envies.length} choix`:"";
+    case"budget":return eur(S.budget);
+    case"recap":return "";
+    default:{const n=t.filter(x=>x.cat===st.id);return n.length?(st.single?n[0].title.split(",")[0]:`${n.length} choix`):""}
+  }
+}
+function itemCard(it){
+  const sel=inCart(it.id),pal=CAT_PAL[it.cat]||null;
+  return `<button class="card ${sel?"sel":""} ${it.warn&&!sel?"dim":""}" onclick="toggle('${it.id}')" aria-pressed="${sel}">
+    <div class="vis" style="${vis(it)}">
+      <div class="badge">${it.reco?`<span class="chip sun">${I.act} Recommandé</span>`:""}${it.warn?`<span class="chip warn">${it.warn}</span>`:""}${it.rating?`<span class="chip glass">★ ${it.rating}</span>`:""}</div>
+      ${sel?`<div class="check">&check;</div>`:""}
+      <div class="ico">${I[it.icon]}</div>
+    </div>
+    <div class="body">
+      <div class="t">${it.title}</div>
+      <div class="s">${it.sub}</div>
+      ${it.reco?`<div class="s" style="color:var(--sun)">${it.why.join(" · ")}</div>`:""}
+      <div><span class="chip">${I.shield} ${it.sup}</span></div>
+      <div class="foot"><div class="price">${it.price?eur(it.price):"Gratuit"}<small>${it.unit}</small></div><span class="pick">${sel?"Choisi":(STEPS.find(s=>s.id===it.cat).single?"Choisir":"Ajouter")}</span></div>
+    </div></button>`;
+}
+function body(st){
+  switch(st.id){
+  case"dest":return `<div class="grid big">${Object.entries(DEST).map(([k,v])=>`
+    <button class="card ${S.dest===k?"sel":""}" onclick="setDest('${k}')" aria-pressed="${S.dest===k}">
+      <div class="vis" style="${ph("dest-"+k)}">${S.dest===k?`<div class="check">&check;</div>`:""}
+        <div class="title-on"><h2>${v.name}</h2><span>${v.sub}</span></div></div></button>`).join("")}</div>`;
+  case"who":return `<div class="counters">${counter("Adultes","adults",1,"13 ans et plus")}${counter("Enfants","kids",0,"Moins de 13 ans")}</div>`;
+  case"dates":return calendar();
+  case"envies":return `<div class="grid">${ENVIES.map(([k,l,pal])=>`
+    <button class="card ${S.envies.includes(k)?"sel":""}" onclick="tog('envies','${k}')" aria-pressed="${S.envies.includes(k)}">
+     <div class="vis" style="${ph("env-"+k)};height:160px">${S.envies.includes(k)?`<div class="check">&check;</div>`:""}<div class="title-on"><h3 style="font-size:24px">${l}</h3></div></div></button>`).join("")}</div>`;
+  case"budget":return `<div class="budget"><div class="v" id="bv">${eur(S.budget)}</div>
+    <input id="budget" type="range" min="1000" max="12000" step="100" value="${S.budget}" aria-label="Budget" oninput="S.budget=+this.value;document.getElementById('bv').textContent=eur(S.budget);document.getElementById('bpp').textContent=eur(S.budget/people()/nightsOf())">
+    <p class="muted">soit <b id="bpp" style="color:var(--ink)">${eur(S.budget/people()/nightsOf())}</b> par personne et par nuit</p></div>`;
+  case"recap":return recap();
+  default:{
+    let list=catalog().filter(x=>x.cat===st.id);
+    if(st.id==="logements"&&S.ltype!=="all")list=list.filter(x=>x.ltype===S.ltype);
+    list.sort((a,b)=>(b.reco-a.reco)||(!!a.warn-!!b.warn)||(b.score-a.score)||(a.price-b.price));
+    return (st.id==="logements"?`<div class="filters">${[["all","Tous"],["villa","Villas"],["appart","Appartements"],["hotel","Hôtels"]].map(([k,l])=>`<button class="fpill ${S.ltype===k?"on":""}" onclick="S.ltype='${k}';render()">${l}</button>`).join("")}</div>`:"")+
+      `<div class="grid">${list.map(itemCard).join("")}</div>`;
+  }}
+}
+/* ---------- range calendar ---------- */
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=iso(new Date());
+function season(d){const m=d.getMonth(),x=d.getDate();if((m===6&&x>=14)||(m===7&&x<=20))return"high";if(m===5||m===8)return"low";return""}
+function monthGrid(y,m,cls){
+  const first=new Date(y,m,1,12),off=(first.getDay()+6)%7,len=new Date(y,m+1,0).getDate();
+  let cells="";for(let k=0;k<off;k++)cells+="<span></span>";
+  for(let day=1;day<=len;day++){
+    const d=new Date(y,m,day,12),s=iso(d),c=[];
+    if(s===S.start)c.push("start",S.end?"rs":"");
+    if(S.end&&s===S.end)c.push("end");
+    if(S.end&&s>S.start&&s<S.end)c.push("in");
+    const se=season(d);
+    cells+=`<button class="dc ${c.join(" ")}" data-d="${s}" ${s<TODAY?"disabled":""} onclick="pickDate('${s}')" aria-label="${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}"><span>${day}</span>${se&&s>=TODAY?`<i class="${se}"></i>`:""}</button>`;
+  }
+  return `<div class="${cls}"><div class="mname">${first.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</div>
+    <div class="wk">${["L","M","M","J","V","S","D"].map(x=>`<span>${x}</span>`).join("")}</div><div class="dgrid">${cells}</div></div>`;
+}
+function calendar(){
+  const [y,m]=S.cal.split("-").map(Number),ok=S.end&&S.end>S.start,n=ok?nightsOf():0;
+  const canPrev=iso(new Date(y,m-1,1,12)).slice(0,7)>TODAY.slice(0,7);
+  const big=s=>D(s).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"long"});
+  return `<div class="datesum">
+    <div class="dbox ${!S.pickEnd?"act":""}"><span class="eyebrow">Aller</span><span class="v">${big(S.start)}</span></div>
+    <div class="mid">${ok?`<b>${n}</b><span>nuit${n>1?"s":""}</span>`:`<span>&rarr;</span>`}</div>
+    <div class="dbox ${S.pickEnd?"act":""}"><span class="eyebrow">Retour</span><span class="v ${ok?"":"empty"}">${ok?big(S.end):"Choisis le jour du retour"}</span></div>
+   </div>
+   <div class="filters">${[[3,"Week-end prolongé"],[7,"Une semaine"],[10,"10 nuits"],[14,"Deux semaines"]].map(([k,l])=>`<button class="fpill ${ok&&n===k?"on":""}" onclick="setNights(${k})">${l}</button>`).join("")}</div>
+   <div class="cal">
+    <div class="calnav"><button onclick="calNav(-1)" aria-label="Mois précédent" ${canPrev?"":"disabled"}>&lsaquo;</button>
+      <span class="small muted">${S.pickEnd?"Clique sur ta date de retour":"Clique sur ta date de départ"}</span>
+      <button onclick="calNav(1)" aria-label="Mois suivant">&rsaquo;</button></div>
+    <div class="months">${monthGrid(y,m-1,"m1")}${monthGrid(y,m,"m2")}</div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>Prix plus bas</span><span><i style="background:var(--warn)"></i>Haute saison</span><span>21 nuits maximum</span></div>
+   </div>`;
+}
+function pickDate(s){
+  if(!S.pickEnd||s<=S.start){S.start=s;S.end="";S.pickEnd=true}
+  else if((D(s)-D(S.start))/864e5>21){toast("21 nuits maximum");return}
+  else{S.end=s;S.pickEnd=false}
+  render();
+}
+function setNights(k){S.end=iso(addDays(S.start,k));S.pickEnd=false;render()}
+function calNav(dl){const [y,m]=S.cal.split("-").map(Number),d=new Date(y,m-1+dl,1,12);S.cal=iso(d).slice(0,7);render()}
+function hoverRange(){
+  const g=document.querySelector(".months");if(!g)return;
+  g.addEventListener("mouseover",e=>{const b=e.target.closest(".dc");if(!S.pickEnd)return;
+    const h=b&&!b.disabled?b.dataset.d:null;
+    g.querySelectorAll(".dc").forEach(x=>x.classList.toggle("hov",!!h&&x.dataset.d>S.start&&x.dataset.d<=h));});
+  g.addEventListener("mouseleave",()=>g.querySelectorAll(".hov").forEach(x=>x.classList.remove("hov")));
+}
+function counter(label,key,min,hint){return `<div class="counter"><div><div class="eyebrow">${label}</div><div class="small muted">${hint}</div></div>
+  <div class="row"><button aria-label="Moins de ${label.toLowerCase()}" onclick="S.${key}=Math.max(${min},S.${key}-1);render()">&minus;</button><span class="n">${S[key]}</span>
+  <button aria-label="Plus de ${label.toLowerCase()}" onclick="S.${key}=Math.min(12,S.${key}+1);render()">+</button></div></div>`}
+function thumb(it){return `<div class="thumb" style="${vis(it)}"><div class="ico">${I[it.icon]}</div></div>`}
+function itinerary(){
+  const d=DEST[S.dest],n=nightsOf(),it=cartItems(),days=[];
+  for(let i=0;i<=n;i++)days.push({date:addDays(S.start,i),ev:[]});
+  const tr=it.find(x=>x.cat==="trajets"),lo=it.find(x=>x.cat==="logements");
+  if(tr)days[0].ev.push({h:tr.raw.out,x:`Départ : ${tr.raw.label.replace("⇄","&rarr;")}`},{h:tr.raw.arr,x:`Arrivée, ${d.airport}`});
+  it.filter(x=>x.cat==="vehicules").forEach(v=>days[0].ev.push({h:"14:30",x:`Retrait ${v.title.toLowerCase()} chez ${v.sup}`}));
+  if(lo)days[0].ev.push({h:"16:00",x:`Check-in : ${lo.title}`});
+  let i=0;const span=Math.max(1,n-1);
+  it.filter(x=>x.cat==="bateaux"||x.cat==="activites").forEach(a=>{const day=Math.min(1+(i%span),n);
+    days[day].ev.push({h:a.cat==="bateaux"?"09:00":a.raw.h,x:a.title,act:a.cat==="activites"?a.id:null});i++;});
+  for(let k=1;k<n;k++)if(!days[k].ev.length)days[k].ev.push({h:"",x:"Journée libre",free:true});
+  if(lo)days[n].ev.push({h:"10:00",x:"Check-out"});
+  it.filter(x=>x.cat==="vehicules").forEach(v=>days[n].ev.push({h:"12:00",x:`Retour ${v.title.toLowerCase()}`}));
+  if(tr)days[n].ev.push({h:tr.raw.back,x:`Retour : ${tr.raw.label.replace("⇄","&larr;")}`});
+  days.forEach(x=>x.ev.sort((a,b)=>(a.h||"99").localeCompare(b.h||"99")));
+  return days;
+}
+function recap(){
+  const t=totals(),all=catalog(),over=t.total>S.budget,pct=Math.min(100,t.total/S.budget*100);
+  const groups=STEPS.filter(s=>s.cat).map(st=>{
+    const g=t.it.filter(x=>x.cat===st.id),idx=STEPS.indexOf(st);
+    const top=all.filter(x=>x.cat===st.id&&x.reco&&!inCart(x.id)).sort((a,b)=>b.score-a.score)[0];
+    const lines=g.length?g.map(x=>`<div class="line">${thumb(x)}<div style="min-width:0"><div class="t">${x.title}</div><div class="s">${x.sup} · ${x.unit}</div></div>
+       <div class="r">${x.price?eur(x.price):"Gratuit"}<button class="link" style="color:var(--muted)" onclick="toggle('${x.id}')">Retirer</button></div></div>`).join("")
+      :`<div class="line missing"><div class="thumb" style="background:var(--panel-2)"><div class="ico" style="color:var(--muted)">${I[st.icon]}</div></div>
+        <div style="min-width:0"><div class="t muted">${S.skipped[st.id]?"Étape passée":"Rien de choisi"}</div>${top?`<div class="s">On te recommande : <span style="color:var(--ink)">${top.title}</span> · ${eur(top.price)}</div>`:""}</div>
+        <div class="r">${top?`<button class="btn" style="padding:8px 14px;font-size:13px" onclick="toggle('${top.id}')">Ajouter</button>`:""}</div></div>`;
+    return `<div class="catlbl"><span class="eyebrow">${st.label}</span><button class="link" onclick="goStep(${idx})">${g.length?"Modifier":"Voir les options"}</button></div>${lines}`;
+  }).join("");
+  const iti=itinerary().map((dy,i)=>`<div class="day"><div class="d"><span>${dy.date.toLocaleDateString("fr-FR",{weekday:"short"})}</span><b>${dy.date.getDate()}</b><span>J${i+1}</span></div>
+    <div>${dy.ev.map(e=>`<div class="ev"><div class="h">${e.h}</div><div class="${e.free?"free":""}">${e.x}${e.act?` <button class="link" onclick="swapAct('${e.act}')">Il pleut ? Échanger</button>`:""}</div></div>`).join("")}</div></div>`).join("");
+  return `<div class="recap"><div class="stack">
+    <div class="tabs"><button class="${S.tab==="panier"?"on":""}" onclick="S.tab='panier';render()">Réservations (${t.it.length})</button><button class="${S.tab==="iti"?"on":""}" onclick="S.tab='iti';render()">Itinéraire</button></div>
+    ${S.tab==="panier"?groups:`<div class="stack">${iti}</div>`}</div>
+   <aside class="sum">
+    <div class="eyebrow">${DEST[S.dest].name} · ${nightsOf()} nuits · ${people()} pers.</div>
+    <div class="l"><span class="muted">Réservations</span><span>${eur(t.sub)}</span></div>
+    <div class="l"><span class="muted">Assurance annulation et dommages</span><span>${eur(t.ins)}</span></div>
+    <div class="l"><span class="muted">Commission All-in <span class="fee">5 %</span></span><span>${eur(t.fee)}</span></div>
+    <div class="small muted" style="margin-top:-6px">5 % du montant des réservations : notre seule rémunération, déjà incluse dans le total.</div>
+    <div class="l" style="align-items:baseline"><span>Total</span><span class="big">${eur(t.total)}</span></div>
+    <div class="meter ${over?"over":""}"><i style="width:${pct}%"></i></div>
+    <div class="small" style="color:${over?"var(--warn)":"var(--muted)"}">${over?`${eur(t.total-S.budget)} au-dessus de ton budget`:`${eur(S.budget-t.total)} sous ton budget de ${eur(S.budget)}`}</div>
+    <div class="small muted">Annulation gratuite jusqu'à 7 jours avant le départ. Cautions pré-autorisées, jamais débitées sans constat.</div>
+   </aside></div>`;
+}
+
+/* ---------- screens ---------- */
+function vLanding(){
+  const wave=c=>`<svg class="wave" viewBox="0 0 2880 70" preserveAspectRatio="none" aria-hidden="true"><path fill="${c}" d="M0 35 Q180 5 360 35 T720 35 T1080 35 T1440 35 T1800 35 T2160 35 T2520 35 T2880 35 V70 H0Z"/></svg>`;
+  const words=["trajets","logements","voitures","bateaux","activités","trajets"];
+  return `<div class="landing">
+   <div class="bg" aria-hidden="true">${["dest-baleares","env-plage","dest-azur"].map((f,i)=>`<div class="slide" style="background-image:url(photos/${f}.jpg);animation-delay:${i*8-2}s"></div>`).join("")}</div>
+   <div class="tint"></div><div class="spot"></div>
+   <div class="stars"></div>
+   <div class="plane" aria-hidden="true">${I.vol}</div>
+   <div class="in">
+    <div class="topr"><button class="icon-btn" onclick="fullscreen()">&#10530; Plein écran</button></div>
+    <div class="center">
+      <h1 class="mark" aria-label="ALL-IN">${["A","L","L","-","I","N"].map((c,i)=>`<span class="${c==="-"?"dash":""}" style="animation-delay:${i*.07}s${c==="-"?",1.4s":""}" aria-hidden="true">${c}</span>`).join("")}</h1>
+      <p class="slot">Un seul panier pour tes <span class="win"><span class="reel">${words.map(w=>`<b>${w}</b>`).join("")}</span></span></p>
+      <button class="go" onclick="goStep(0)">Commencer</button>
+    </div>
+   </div></div>`;
+}
+function rail(){
+  const t=totals();let ph="",html="";
+  STEPS.forEach((st,i)=>{
+    if(st.phase!==ph){if(ph)html+="</div>";ph=st.phase;html+=`<div class="phase"><div class="eyebrow">${ph}</div>`}
+    const cls=i===S.i?"cur":S.skipped[st.id]?"skip":S.done[st.id]?"done":"";
+    html+=`<button class="rstep ${cls}" onclick="goStep(${i})"><span class="dot">${cls==="done"?"&check;":i+1}</span><span class="lbl">${st.label}</span><span class="val">${S.skipped[st.id]?"Passé":stepValue(st)}</span></button>`;
+  });
+  return `<aside class="rail"><div class="row"><div class="brand">ALL<b>-</b>IN</div><span class="spacer"></span><button class="icon-btn" onclick="fullscreen()" aria-label="Plein écran">&#10530;</button></div>${html}</div>
+   <div class="railcart"><div class="eyebrow">Mon panier · ${t.it.length}</div><div class="big">${eur(t.total)}</div>
+   <div class="meter ${t.total>S.budget?"over":""}"><i style="width:${Math.min(100,t.total/S.budget*100)}%"></i></div><div class="small muted">Budget ${eur(S.budget)}</div></div></aside>`;
+}
+function vFlow(){
+  const st=STEPS[S.i],[title,sub]=HEAD[st.id],t=totals(),isRecap=st.id==="recap";
+  const has=st.cat?t.it.some(x=>x.cat===st.id):true;
+  const ok=st.id==="dates"?D(S.end)>D(S.start):st.id==="envies"?S.envies.length>0:has;
+  const n=t.it.filter(x=>st.cat&&x.cat===st.id).length;
+  return `<div class="shell">${rail()}<main class="main">
+   <div class="mtop"><div class="row"><button class="icon-btn" aria-label="Retour" onclick="back()">&larr;</button><div class="brand" style="font-size:17px">ALL<b>-</b>IN</div><span class="spacer"></span>
+     <button class="cartpill" onclick="goStep(${STEPS.length-1})">${t.it.length} · ${eur(t.total)}</button><button class="icon-btn" onclick="fullscreen()" aria-label="Plein écran">&#10530;</button></div>
+     <div class="prog">${STEPS.map((s,i)=>`<i class="${i===S.i?"cur":S.done[s.id]||S.skipped[s.id]?"done":""}"></i>`).join("")}</div></div>
+   <div class="content">
+     <div class="head"><div class="eyebrow">Étape ${S.i+1} sur ${STEPS.length} · ${st.phase}</div><h2>${title}</h2><p class="muted">${sub}</p></div>
+     ${body(st)}
+   </div>
+   <div class="bar"><div class="in">
+     <button class="btn ghost" onclick="back()" aria-label="Étape précédente">&larr;</button>
+     ${isRecap?`<span class="hint">${t.it.length} réservations · un seul paiement</span><span class="spacer"></span>
+        <button class="btn ghost" ${t.it.length?"":"disabled"} onclick="openShare()">Partager mon plan</button>
+        <button class="btn" ${t.it.length?"":"disabled"} onclick="pay()">Tout payer · ${eur(t.total)}</button>`
+      :`<span class="hint">${st.cat?(n?`${n} sélectionné${n>1?"s":""}`:"Rien de choisi"):""}</span><span class="spacer"></span>
+        <button class="btn quiet" onclick="skip()">Passer</button>
+        <button class="btn" ${ok?"":"disabled"} onclick="next()">Continuer</button>`}
+   </div></div>
+  </main></div>`;
+}
+/* ---------- partager mon plan ---------- */
+function shareText(){
+  const t=totals(),d=DEST[S.dest],n=nightsOf(),p=people();
+  const f=x=>x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  const emo={trajets:"✈️",logements:"🏠",vehicules:"🚗",bateaux:"⛵",activites:"🎯"};
+  const lines=STEPS.filter(s=>s.cat).map(st=>{const g=t.it.filter(x=>x.cat===st.id);
+    return g.length?`${emo[st.id]} ${g.map(x=>x.title).join(", ")}`:""}).filter(Boolean);
+  return [`🌴 ${d.name} · ${f(D(S.start))} → ${f(D(S.end||S.start))} (${n} nuit${n>1?"s":""}, ${p} pers.)`,"",
+    ...lines,"",
+    `💶 ${eur(t.total)} tout compris${p>1?` · ${eur(Math.ceil(t.total/p))}/pers.`:""}`,
+    S.ref?"✅ Tout est réservé !":"Partant·e ? Dis-moi vite avant que ça parte 😉",
+    "","Préparé avec ALL-IN"].join("\n");
+}
+function openShare(){
+  const txt=shareText(),ov=document.createElement("div");ov.className="shareov";
+  ov.innerHTML=`<div class="sharebox" role="dialog" aria-label="Partager mon plan">
+    <div class="row"><b style="font-size:18px">Partager mon plan</b><span class="spacer"></span><button class="icon-btn" aria-label="Fermer" data-x>&times;</button></div>
+    ${S.ref?"":`<button class="gcta" data-group><b>${S.group?"Ouvrir le projet de groupe":"Créer un projet de groupe"} →</b>
+      <span class="small muted">Tes amis voient tout le plan, proposent des options et votent. Tu valides, chacun paie sa part.</span></button>
+    <div class="eyebrow" style="margin-top:4px">Ou envoie juste un résumé</div>`}
+    <div class="small muted">Tu peux modifier le texte avant de l'envoyer.</div>
+    <textarea></textarea>
+    <div class="acts"><button class="btn ghost" data-copy>Copier</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" data-wa>WhatsApp</a>
+    ${navigator.share?`<button class="btn ghost" data-share>Plus…</button>`:""}</div></div>`;
+  const ta=ov.querySelector("textarea"),wa=ov.querySelector("[data-wa]");ta.value=txt;
+  const upd=()=>wa.href="https://wa.me/?text="+encodeURIComponent(ta.value);upd();ta.oninput=upd;
+  const close=()=>{ov.remove();removeEventListener("keydown",esc)},esc=e=>{if(e.key==="Escape")close()};
+  ov.onclick=e=>{if(e.target===ov||e.target.closest("[data-x]"))close()};addEventListener("keydown",esc);
+  ov.querySelector("[data-copy]").onclick=()=>navigator.clipboard.writeText(ta.value).then(()=>toast("Copié · colle-le dans ta conversation"),()=>{ta.select();toast("Sélectionné · fais Cmd/Ctrl+C")});
+  ov.querySelector("[data-group]")?.addEventListener("click",()=>{close();S.group?(S.screen="group",render(),scrollTo(0,0)):startGroup()});
+  ov.querySelector("[data-share]")?.addEventListener("click",()=>navigator.share({title:"Mon plan ALL-IN",text:ta.value}).catch(()=>{}));
+  document.body.append(ov);
+}
+/* ---------- projet de groupe (prototype : les amis sont simulés) ---------- */
+const FRIENDS=[["Camille","#3cc4d8"],["Hugo","#5fd49a"],["Inès","#ff8fae"],["Malik","#a99bff"],["Jade","#ff8a65"],["Léo","#9be15d"],["Sarah","#f7d154"]];
+const GCATS=STEPS.filter(s=>s.cat);
+const gm=id=>S.group.mem.find(m=>m.id===id);
+const gItem=id=>catalog().find(x=>x.id===id);
+const gpp=it=>Math.ceil(it.price/S.group.mem.length);
+const gAvs=(ids,cls="")=>`<span class="gavs">${ids.map(id=>{const m=gm(id);return `<span class="gav ${cls}" style="background:${m.c}" title="${m.name}">${m.name[0]}</span>`}).join("")}</span>`;
+function startGroup(){
+  const c=catalog(),n=Math.max(2,Math.min(8,people()));
+  const mem=[{id:"me",name:"Toi",c:"#ffb547"},...FRIENDS.slice(0,n-1).map(([name,col],i)=>({id:"f"+i,name,c:col}))],fr=mem.slice(1).map(m=>m.id);
+  const props={};
+  GCATS.forEach(st=>{
+    const mine=S.cart.filter(id=>c.find(x=>x.id===id)?.cat===st.id);
+    const list=mine.map((id,k)=>({id,by:"me",votes:["me",...fr.filter((_,j)=>(j+k)%2===0)]}));
+    // a friend suggests one alternative per category
+    const alt=c.filter(x=>x.cat===st.id&&!mine.includes(x.id)).sort((a,b)=>b.score-a.score)[0];
+    if(alt&&(mine.length||st.single)){const k=hsh(alt.id)%fr.length;list.push({id:alt.id,by:fr[k],votes:fr.filter((_,j)=>(j+k)%3!==1)})}
+    props[st.id]=list;
+  });
+  S.group={mem,props,locked:{},paid:{[fr[0]]:true}};
+  S.screen="group";render();scrollTo(0,0);toast("Projet créé · "+(n-1)+" ami"+(n>2?"s":"")+" invité"+(n>2?"s":""));
+}
+function gShare(){const G=S.group;let s=0;for(const k in G.locked)for(const id of G.locked[k])s+=gpp(gItem(id));return s}
+function vGroup(){
+  const G=S.group,d=DEST[S.dest],n=nightsOf(),N=G.mem.length;
+  const f=x=>x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  const active=GCATS.filter(s=>G.props[s.id].length),lockedN=active.filter(s=>G.locked[s.id]).length,ready=active.length&&lockedN===active.length;
+  return `<main class="main"><div class="content gwrap">
+   <div class="row"><button class="icon-btn" onclick="S.screen='flow';render()">&larr; Mon plan</button><div class="brand" style="font-size:17px">ALL<b>-</b>IN</div><span class="spacer"></span>
+     <button class="icon-btn" onclick="gInvite()">Inviter</button></div>
+   <div class="triphero" style="min-height:220px"><div style="position:absolute;inset:0;${ph("dest-"+S.dest)}"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(7,13,18,.85))"></div>
+     <div class="in"><div class="eyebrow" style="color:#fff;opacity:.85">Projet de groupe</div><h2>${d.name}</h2>
+     <div class="row">${gAvs(G.mem.map(m=>m.id))}<span class="small">${f(D(S.start))} → ${f(D(S.end))} · ${n} nuit${n>1?"s":""} · ${N} pers.</span></div></div></div>
+   <p class="muted">Tout le monde voit le projet. Chacun propose et vote, tu valides.</p>
+   ${GCATS.map(gSec).join("")}
+  </div>
+  <div class="bar"><div class="in">
+    <div><div class="small muted">Ta part · ${lockedN}/${active.length} choix validés</div><div class="price">${eur(gShare())}</div></div>
+    <span class="spacer"></span>
+    <button class="btn" ${ready?"":"disabled"} onclick="gPay()">${G.paid.me?"Voir les paiements":"Payer ma part"}</button>
+  </div></div></main>`;
+}
+function gSec(st){
+  const G=S.group,props=[...G.props[st.id]].sort((a,b)=>b.votes.length-a.votes.length),lock=G.locked[st.id];
+  return `<div class="stack gsec"><div class="row"><h3>${st.label}</h3>
+    ${lock?`<span class="gtag ok">Validé</span>`:props.length?`<span class="gtag">${props.length} proposition${props.length>1?"s":""}</span>`:`<span class="gtag">Rien de proposé</span>`}
+    <span class="spacer"></span>${lock?`<button class="btn ghost gsm" onclick="delete S.group.locked['${st.id}'];render()">Rouvrir</button>`:""}</div>
+   ${props.map(pr=>gCard(st,pr,lock)).join("")}
+   ${lock?"":`<button class="gadd" onclick="gPropose('${st.id}')">+ Proposer ${st.single?"une option":"quelque chose"}</button>`}</div>`;
+}
+function gCard(st,pr,lock){
+  const it=gItem(pr.id),mine=pr.votes.includes("me"),win=lock&&lock.includes(pr.id);
+  return `<div class="gcard ${lock?(win?"win":"lost"):""}"><div class="gimg" style="${vis(it)}"></div>
+   <div><div class="row" style="align-items:flex-start"><div><b>${it.title}</b><div class="small muted">${it.sub}</div></div><span class="spacer"></span>
+     <div style="text-align:right;white-space:nowrap"><b>${eur(gpp(it))}</b><div class="small muted">/pers.</div></div></div>
+    <div class="gmeta">
+     ${lock?"":`<button class="gvote ${mine?"on":""}" onclick="gVote('${st.id}','${pr.id}')">${mine?"✓ Je vote":"👍 Voter"} · ${pr.votes.length}</button>`}
+     ${gAvs(pr.votes,"xs")}<span class="small muted">proposé par ${gm(pr.by).name}</span><span class="spacer"></span>
+     ${lock?"":`<button class="btn gsm" onclick="gPick('${st.id}','${pr.id}')">Valider</button>`}
+    </div></div></div>`;
+}
+function gVote(cat,id){const pr=S.group.props[cat].find(x=>x.id===id),i=pr.votes.indexOf("me");i<0?pr.votes.push("me"):pr.votes.splice(i,1);render()}
+function gPick(cat,id){
+  const G=S.group,st=GCATS.find(s=>s.id===cat);
+  if(st.single){G.locked[cat]=[id];toast(gItem(id).title+" validé · le groupe est prévenu")}
+  else{const keep=G.props[cat].filter(x=>x.votes.length>=G.mem.length/2||x.id===id).map(x=>x.id);G.locked[cat]=keep;
+    toast(keep.length+" retenu"+(keep.length>1?"s":"")+" (au moins la moitié des votes) · le groupe est prévenu")}
+  render();
+}
+function gModal(title,html){
+  const o=document.createElement("div");o.className="shareov";
+  o.innerHTML=`<div class="sharebox" role="dialog" aria-label="${title}" style="max-height:85vh;overflow:auto"><div class="row"><b style="font-size:18px">${title}</b><span class="spacer"></span><button class="icon-btn" aria-label="Fermer" data-x>&times;</button></div>${html}</div>`;
+  o.onclick=e=>{if(e.target===o||e.target.closest("[data-x]"))o.remove()};document.body.append(o);return o;
+}
+function gPropose(cat){
+  const G=S.group,have=G.props[cat].map(x=>x.id),opts=catalog().filter(x=>x.cat===cat&&!have.includes(x.id));
+  const o=gModal("Proposer au groupe",opts.length?opts.map(it=>`<button class="gpick" data-id="${it.id}"><div class="gimg" style="${vis(it)}"></div>
+     <div><b>${it.title}</b><div class="small muted">${it.sub}</div></div><b style="white-space:nowrap">${eur(gpp(it))}<span class="small muted">/p.</span></b></button>`).join("")
+    :`<p class="muted">Tout est déjà proposé.</p>`);
+  o.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.id;G.props[cat].push({id,by:"me",votes:["me"]});o.remove();render();toast("Proposé · tes amis reçoivent une notif");
+    setTimeout(()=>{const pr=G.props[cat].find(x=>x.id===id);if(S.group!==G||!pr||G.locked[cat])return;
+      const free=G.mem.filter(m=>m.id!=="me"&&!pr.votes.includes(m.id)),m=free[Math.floor(Math.random()*free.length)];
+      if(m){pr.votes.push(m.id);if(S.screen==="group")render();toast(m.name+" a voté pour "+gItem(id).title)}},2200);
+  });
+}
+function gInvite(){
+  const url="all-in.app/g/"+S.dest+"-"+(hsh(S.start+S.dest)%9000+1000);
+  const o=gModal("Inviter des amis",`<p class="small muted">Pas besoin de compte : on ouvre le lien, on tape son prénom, et on est dans le projet.</p>
+    <div class="gpick" style="grid-template-columns:1fr auto;cursor:default"><b>${url}</b><button class="btn gsm" data-c>Copier</button></div>
+    <a class="btn ghost" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("On organise "+DEST[S.dest].name+" 🌴 propose et vote ici : https://"+url)}">Envoyer sur WhatsApp</a>`);
+  o.querySelector("[data-c]").onclick=()=>navigator.clipboard.writeText("https://"+url).then(()=>toast("Lien copié"),()=>toast(url));
+}
+function gPay(){
+  const G=S.group,share=gShare(),N=G.mem.length,paid=G.mem.filter(m=>G.paid[m.id]).length;
+  const o=gModal("Paiements",`<p class="small muted">Chacun paie sa part depuis le lien. Tout est réservé dès que le groupe a fini de payer (limite : 3 jours).</p>
+    <div>${G.mem.map(m=>`<div class="gpay">${gAvs([m.id])}<b>${m.name}</b><span class="small muted">${eur(share)}</span>
+      <span class="st" style="color:${G.paid[m.id]?"var(--ok)":"var(--muted)"}">${G.paid[m.id]?"✓ Payé":"En attente"}</span></div>`).join("")}</div>
+    <div class="small muted">${paid}/${N} ont payé · ${eur(paid*share)} sur ${eur(N*share)}</div>
+    ${G.paid.me?`<button class="btn ghost" data-r>Relancer les retardataires</button><div class="proto">Démo : ils paient dans la foulée.</div>`:`<button class="btn" data-p>Payer ma part · ${eur(share)}</button>`}`);
+  o.querySelector("[data-p]")?.addEventListener("click",()=>{G.paid.me=true;o.remove();render();toast("Paiement accepté · plus que "+(N-paid-1)+" à payer");gPay()});
+  o.querySelector("[data-r]")?.addEventListener("click",()=>{o.remove();
+    const late=G.mem.filter(m=>!G.paid[m.id]);toast("Rappel envoyé à "+late.length+" personne"+(late.length>1?"s":""));
+    late.forEach((m,i)=>setTimeout(()=>{G.paid[m.id]=true;toast(m.name+" a payé sa part");
+      if(i===late.length-1)setTimeout(()=>{S.cart=Object.values(G.locked).flat();pay();toast("Tout le groupe a payé · voyage réservé")},1200)},1200*(i+1)));
+    if(!late.length){S.cart=Object.values(G.locked).flat();pay()}
+  });
+}
+function pay(){S.ref="AI-"+Math.random().toString(36).slice(2,7).toUpperCase();S.screen="trip";S.done.recap=true;render();window.scrollTo(0,0);toast("Paiement accepté · "+S.cart.length+" réservations confirmées")}
+function vTrip(){
+  const d=DEST[S.dest],t=totals(),days=Math.max(0,Math.ceil((D(S.start)-new Date())/864e5));
+  const tr=t.it.find(x=>x.cat==="trajets"),lo=t.it.find(x=>x.cat==="logements"),ve=t.it.find(x=>x.cat==="vehicules");
+  const rem=[
+   tr&&[I.bell,"J-1 · Enregistrement en ligne",`${tr.title}, départ ${tr.raw.out}. Les cartes d'embarquement arrivent ici.`],
+   ve&&[I[ve.icon],`J1 · 14:30 · Retrait ${ve.title.toLowerCase()}`,`Comptoir ${ve.sup}, ${d.airport}. Caution pré-autorisée, libérée au retour.`],
+   lo&&[I.home,"J1 · 16:00 · Check-in",`${lo.title}. Code de la boîte à clés envoyé le matin même.`],
+   [I.shield,"Assurance active","Annulation et dommages couverts. Gratuit jusqu'à 7 jours avant."]
+  ].filter(Boolean);
+  return `<main class="main"><div class="content">
+   <div class="row"><div class="brand">ALL<b>-</b>IN</div><span class="spacer"></span><span class="small muted" style="letter-spacing:.1em">${S.ref}</span><button class="btn ghost" style="padding:9px 16px;font-size:14px" onclick="openShare()">Partager mon plan</button><button class="icon-btn" onclick="fullscreen()" aria-label="Plein écran">&#10530;</button></div>
+   <div class="triphero"><div style="position:absolute;inset:0;${ph("dest-"+S.dest)}"></div><div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(7,13,18,.85))"></div>
+     <div class="in"><div class="eyebrow" style="color:#fff;opacity:.85">Mon voyage · tout est réservé</div>
+     <div class="count"><b>${days}</b><span style="font-size:20px">jours avant ${d.name}</span></div>
+     <div>${t.it.length} réservations · un seul paiement de ${eur(t.total)}</div></div></div>
+   <div class="cols">
+    <div class="stack"><div class="eyebrow">Rappels automatiques</div>
+     ${rem.map(([ic,a,b])=>`<div class="notice"><div class="ib">${ic}</div><div><div style="font-weight:600">${a}</div><div class="small muted">${b}</div></div><span></span></div>`).join("")}</div>
+    <div class="stack"><div class="eyebrow">Mes documents</div>
+     ${t.it.map(i=>`<div class="notice"><div class="ib">${I.doc}</div><div style="min-width:0"><div style="font-weight:600">${i.title}</div><div class="small muted">Confirmation · ${i.sup}</div></div><span class="chip">Confirmé</span></div>`).join("")}</div>
+   </div>
+   <p class="proto">Prototype : données et prestataires fictifs, aucun paiement réel. Photos génériques : Unsplash.</p>
+  </div>
+  <div class="bar"><div class="in"><button class="btn ghost" onclick="S.sheet='chat';render()">Support 24/7</button><span class="spacer"></span><button class="btn" onclick="S.tab='iti';goStep(${STEPS.length-1})">Voir l'itinéraire</button></div></div>
+  </main>${S.sheet==="chat"?vChat():""}`;
+}
+function vChat(){return `<div class="sheet" onclick="if(event.target===this){S.sheet=null;render()}"><div class="in">
+  <div class="row"><h3>Support ALL-IN</h3><span class="spacer"></span><button class="icon-btn" onclick="S.sheet=null;render()">Fermer</button></div>
+  <div class="msg them">Bonjour ! Je suis ton assistant pour ce voyage (${S.ref}). Je peux décaler un retrait, changer une activité ou contacter un prestataire pour toi.</div>
+  <div class="msg me">Notre vol arrive en retard, on peut récupérer la voiture plus tard ?</div>
+  <div class="msg them">C'est fait : retrait décalé à 17:00, sans frais. Le loueur est prévenu et ton itinéraire est à jour.</div>
+  <p class="small muted">Conversation d'exemple.</p></div></div>`}
+
+function render(){
+  document.getElementById("app").innerHTML={landing:vLanding,flow:vFlow,trip:vTrip,group:vGroup}[S.screen]();
+  if(S.screen==="flow"&&STEPS[S.i].id==="dates")hoverRange();
+}
+render();
+
+/* ---------- landing parallax: pointer (desktop) or tilt (mobile), eased with rAF ---------- */
+(()=>{
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  let tx=0,ty=0,cx=0,cy=0,raf=0;
+  const clamp=v=>Math.max(-1,Math.min(1,v));
+  const tick=()=>{
+    cx+=(tx-cx)*.07;cy+=(ty-cy)*.07;
+    const el=document.querySelector(".landing");
+    if(el){const s=el.style;s.setProperty("--mx",cx.toFixed(4));s.setProperty("--my",cy.toFixed(4));
+      s.setProperty("--px",((cx+1)*50).toFixed(2)+"%");s.setProperty("--py",((cy+1)*50).toFixed(2)+"%")}
+    raf=el&&(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)?requestAnimationFrame(tick):0;
+  };
+  const aim=(x,y)=>{tx=clamp(x);ty=clamp(y);if(!raf)raf=requestAnimationFrame(tick)};
+  addEventListener("pointermove",e=>{if(e.pointerType==="mouse")aim(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1)});
+  document.documentElement.addEventListener("mouseleave",()=>aim(0,0));
+  addEventListener("deviceorientation",e=>{if(e.gamma!=null)aim(e.gamma/25,(e.beta-45)/25)});
+})();
+</script>
